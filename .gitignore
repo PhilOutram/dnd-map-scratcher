@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+
+# The original MIT App Inventor sources. Kept locally for reference only - they bundle
+# maps from published Wizards of the Coast adventures, so they must never reach a public
+# repo, and they carry a (deactivated) embedded Firebase token.
+*.aia
+
+# Working notes from the rebuild audit. Local reference, not part of the shipped app.
+FINDINGS.md

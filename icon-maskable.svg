@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img"
+     aria-label="A map part-covered by fog">
+  <!-- Maskable launcher icon. House standard 4: a LIGHT contrasting ground, never the
+       app's own dark theme colour, because the launcher crops this to a circle and a
+       dark glyph on dark would vanish. The glyph stays inside the central 80% safe
+       zone (centre 256,256, radius ~205) so no cropping shape can clip it. -->
+  <defs>
+    <linearGradient id="ground" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fdf0d2" />
+      <stop offset="1" stop-color="#f0c475" />
+    </linearGradient>
+    <clipPath id="card">
+      <rect x="126" y="150" width="260" height="212" rx="26" />
+    </clipPath>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#ground)" />
+
+  <!-- The revealed map -->
+  <rect x="126" y="150" width="260" height="212" rx="26" fill="#d9a441" />
+
+  <g clip-path="url(#card)" fill="none" stroke="#7a4e16" stroke-width="13"
+     stroke-linecap="round">
+    <path d="M160 322 L214 268 L262 292 L326 212" />
+  </g>
+  <g clip-path="url(#card)" fill="#7a4e16" opacity="0.5">
+    <rect x="149" y="172" width="55" height="44" rx="7" />
+    <rect x="296" y="298" width="60" height="48" rx="7" />
+  </g>
+
+  <!-- The fog still to be scratched off -->
+  <g clip-path="url(#card)">
+    <path d="M386 150 L386 362 L198 362 C248 318 228 278 268 238 C303 202 316 176 306 150 Z"
+          fill="#2b3245" />
+  </g>
+
+  <rect x="126" y="150" width="260" height="212" rx="26" fill="none" stroke="#2b3245"
+        stroke-width="15" />
+</svg>

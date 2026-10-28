@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>DnD Map Scratcher</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta
+      name="description"
+      content="Reveal a dungeon map at the table. The GM scratches the fog away and every player's screen keeps up."
+    />
+    <meta name="theme-color" content="#0f172a" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="icon.svg" />
+    <link rel="apple-touch-icon" href="icon-maskable.svg" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Map Scratcher" />
+    <link rel="stylesheet" href="styles.css?v=0.01" />
+
+    <!-- Pinned exact versions. PeerJS does the signalling and the data channel;
+         qrcode-generator draws the join code so players can scan instead of type. -->
+    <script id="peerjs-lib" src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  </head>
+  <body>
+    <!-- Role picker ------------------------------------------------------------- -->
+    <section id="screen-role" class="screen screen-centred">
+      <div class="hero">
+        <img class="hero-icon" src="icon.svg" alt="" width="72" height="72" />
+        <h1>Map Scratcher</h1>
+        <p class="tagline">
+          Scratch the fog off a dungeon map and every player's screen keeps up. Nothing to
+          install for them, and the map never leaves your device.
+        </p>
+
+        <div class="role-buttons">
+          <button id="pick-gm" class="role-button">
+            <span class="role-title">I'm the Games Master</span>
+            <span class="role-sub">Load a map and reveal it</span>
+          </button>
+          <button id="pick-player" class="role-button role-button-alt">
+            <span class="role-title">I'm a Player</span>
+            <span class="role-sub">Join with a 4-letter code</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Player join ------------------------------------------------------------- -->
+    <section id="screen-join" class="screen screen-centred" hidden>
+      <div class="hero">
+        <h1>Join the table</h1>
+        <p class="tagline">Ask your GM for the four letters on their screen.</p>
+        <form id="join-form" class="join-form" autocomplete="off">
+          <label class="sr-only" for="join-code">Room code</label>
+          <input
+            id="join-code"
+            class="code-input"
+            type="text"
+            inputmode="latin"
+            autocapitalize="characters"
+            spellcheck="false"
+            maxlength="4"
+            placeholder="ABCD"
+            aria-describedby="join-status"
+          />
+          <button id="join-go" type="submit" disabled>Join</button>
+        </form>
+        <p id="join-status" class="status-line" role="status"></p>
+        <button id="join-back" class="link-button">Back</button>
+      </div>
+    </section>
+
+    <!-- Games Master ------------------------------------------------------------ -->
+    <section id="screen-gm" class="screen screen-stage" hidden>
+      <header class="bar bar-top">
+        <button id="gm-room" class="room-chip" title="Show the join code and QR">
+          <span class="room-label">Code</span>
+          <span id="gm-code" class="room-code">----</span>
+        </button>
+        <span id="gm-players" class="players-chip" title="Players connected">0 players</span>
+        <span class="bar-spacer"></span>
+        <button id="gm-preview" class="icon-button" aria-pressed="false"
+                title="See exactly what the players see">Player view</button>
+      </header>
+
+      <div class="stage">
+        <canvas id="gm-canvas"></canvas>
+        <div id="gm-empty" class="stage-empty">
+          <p>No map loaded yet.</p>
+          <button id="gm-load-first" class="primary">Load a map</button>
+          <p class="hint">A JPEG or PNG from your phone, tablet or computer.</p>
+        </div>
+      </div>
+
+      <footer class="bar bar-bottom">
+        <div class="tool-group">
+          <button id="tool-reveal" class="tool-button is-active" aria-pressed="true"
+                  title="Scratch the fog away">Reveal</button>
+          <button id="tool-hide" class="tool-button" aria-pressed="false"
+                  title="Paint the fog back on">Hide</button>
+        </div>
+
+        <label class="brush">
+          <span class="sr-only">Brush size</span>
+          <input id="brush-size" type="range" min="0" max="100" value="25" />
+        </label>
+
+        <div class="tool-group">
+          <button id="tool-undo" class="tool-button" title="Undo the last stroke" disabled>
+            Undo
+          </button>
+          <button id="tool-menu" class="tool-button" title="More">More</button>
+        </div>
+      </footer>
+
+      <!-- Room code / QR overlay -->
+      <div id="room-sheet" class="sheet" hidden>
+        <div class="sheet-card">
+          <h2>Players join with</h2>
+          <p id="sheet-code" class="sheet-code">----</p>
+          <div id="sheet-qr" class="sheet-qr"></div>
+          <p class="hint">
+            Scan the code, or open <strong id="sheet-host">this page</strong> and type the
+            letters. Everyone should be on the same wifi.
+          </p>
+          <button id="room-close" class="primary">Done</button>
+        </div>
+      </div>
+
+      <!-- More menu overlay -->
+      <div id="menu-sheet" class="sheet" hidden>
+        <div class="sheet-card">
+          <h2>Map</h2>
+          <button id="menu-load" class="sheet-action">Load a different map</button>
+          <button id="menu-refog" class="sheet-action">Cover the whole map again</button>
+          <button id="menu-revealall" class="sheet-action">Reveal the whole map</button>
+          <h2>Table</h2>
+          <button id="menu-newcode" class="sheet-action">Get a new join code</button>
+          <button id="menu-leave" class="sheet-action sheet-action-quiet">
+            Close the table
+          </button>
+          <button id="menu-close" class="primary">Done</button>
+        </div>
+      </div>
+
+      <input id="map-file" type="file" accept="image/*" hidden />
+    </section>
+
+    <!-- Player ------------------------------------------------------------------ -->
+    <section id="screen-player" class="screen screen-stage" hidden>
+      <div class="stage">
+        <canvas id="player-canvas"></canvas>
+        <div id="player-waiting" class="stage-empty">
+          <p id="player-waiting-text">Waiting for the GM to load a map...</p>
+          <div id="player-progress" class="progress" hidden>
+            <div id="player-progress-bar" class="progress-bar"></div>
+          </div>
+        </div>
+      </div>
+      <div id="player-toast" class="toast" hidden></div>
+    </section>
+
+    <button id="version-badge" class="version-badge" title="Changelog"></button>
+    <div id="changelog" class="sheet" hidden>
+      <div class="sheet-card">
+        <h2>Changelog</h2>
+        <div id="changelog-body"></div>
+        <button id="changelog-close" class="primary">Close</button>
+      </div>
+    </div>
+
+    <script type="module" src="app.js?v=0.01"></script>
+  </body>
+</html>

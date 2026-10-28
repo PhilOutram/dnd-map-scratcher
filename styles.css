@@ -1,0 +1,529 @@
+/* DnD Map Scratcher
+   House standards applied: scrollbar gutter reserved (1), version badge bottom-centre
+   as plain muted text (2), and no custom property ever sits inside a CSS shorthand (5),
+   because a var() in a shorthand paints once and then refuses to repaint on change. */
+
+:root {
+  color-scheme: dark;
+  --bg: #0f172a;
+  --panel: #1b2437;
+  --panel-raised: #243049;
+  --edge: #334155;
+  --text: #e6ecf7;
+  --muted: #93a1ba;
+  --accent: #e0a63c;
+  --accent-ink: #231703;
+  --danger: #f08a8a;
+  --stage: #06080e;
+  --bar-h: 3.5rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  /* Reserve the scrollbar's width at all times, so switching screens cannot shunt a
+     centred layout sideways. Never overflow-y: scroll on html - it breaks sticky. */
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Screens ------------------------------------------------------------------------ */
+/* Width is 100%, never 100vw: on Windows desktop 100vw includes the scrollbar, so a
+   full-bleed element ends up wider than the page and scrolls sideways. */
+
+.screen {
+  width: 100%;
+}
+
+.screen[hidden] {
+  display: none;
+}
+
+.screen-centred {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem 1.25rem 3rem;
+}
+
+.screen-stage {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Hero / role picker ------------------------------------------------------------- */
+
+.hero {
+  width: 100%;
+  max-width: 26rem;
+  text-align: center;
+}
+
+.hero-icon {
+  display: block;
+  margin: 0 auto 0.75rem;
+}
+
+.hero h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.9rem;
+  letter-spacing: -0.01em;
+}
+
+.tagline {
+  margin: 0 0 1.75rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.role-buttons {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.role-button {
+  display: grid;
+  gap: 0.15rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+
+.role-button:hover {
+  filter: brightness(1.06);
+}
+
+.role-button-alt {
+  background-color: var(--panel);
+  color: var(--text);
+}
+
+.role-title {
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.role-sub {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+/* Join form --------------------------------------------------------------------- */
+
+.join-form {
+  display: flex;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.code-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background-color: #0b1220;
+  color: var(--text);
+  font-size: 1.6rem;
+  font-weight: 650;
+  letter-spacing: 0.4em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.code-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.status-line {
+  min-height: 1.5rem;
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.status-line.is-error {
+  color: var(--danger);
+}
+
+/* Buttons ----------------------------------------------------------------------- */
+
+button {
+  font: inherit;
+}
+
+.primary {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 10px;
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.primary:hover {
+  filter: brightness(1.06);
+}
+
+.link-button {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0.35rem;
+}
+
+/* Bars -------------------------------------------------------------------------- */
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 0 0 auto;
+  min-height: var(--bar-h);
+  padding: 0.4rem 0.6rem;
+  background-color: var(--panel);
+  border-bottom: 1px solid var(--edge);
+}
+
+.bar-top {
+  padding-top: max(0.4rem, env(safe-area-inset-top));
+}
+
+.bar-bottom {
+  border-bottom: 0;
+  border-top: 1px solid var(--edge);
+  padding-bottom: max(0.4rem, env(safe-area-inset-bottom));
+}
+
+.bar-spacer {
+  flex: 1;
+}
+
+.room-chip,
+.players-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background-color: var(--panel-raised);
+  color: var(--text);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.room-chip {
+  cursor: pointer;
+}
+
+.room-label {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.65rem;
+}
+
+.room-code {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+}
+
+.icon-button,
+.tool-button {
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background-color: var(--panel-raised);
+  color: var(--text);
+  font-size: 0.85rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.icon-button[aria-pressed="true"],
+.tool-button.is-active {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 650;
+}
+
+.tool-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.tool-group {
+  display: flex;
+  gap: 0.35rem;
+  flex: 0 0 auto;
+}
+
+.brush {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 4rem;
+}
+
+.brush input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+/* Stage + canvas ---------------------------------------------------------------- */
+
+.stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  background-color: var(--stage);
+  overflow: hidden;
+}
+
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The canvas handles its own pan and pinch, so the browser must not also scroll or
+     zoom the page when a finger lands on it. */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.stage-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  text-align: center;
+  background-color: var(--stage);
+}
+
+.stage-empty p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.stage-empty .primary {
+  width: auto;
+  padding-inline: 1.5rem;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.82rem;
+  margin: 0;
+}
+
+.progress {
+  width: min(16rem, 70%);
+  height: 6px;
+  border-radius: 999px;
+  background-color: var(--panel-raised);
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background-color: var(--accent);
+  transition: width 0.15s linear;
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background-color: rgba(27, 36, 55, 0.92);
+  border: 1px solid var(--edge);
+  color: var(--text);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+/* Sheets ------------------------------------------------------------------------ */
+
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background-color: rgba(4, 7, 14, 0.72);
+}
+
+.sheet[hidden] {
+  display: none;
+}
+
+.sheet-card {
+  width: 100%;
+  max-width: 22rem;
+  max-height: 86dvh;
+  overflow-y: auto;
+  padding: 1.25rem;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background-color: var(--panel);
+  text-align: center;
+}
+
+.sheet-card h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.sheet-card h2 + h2 {
+  margin-top: 1.1rem;
+}
+
+.sheet-code {
+  margin: 0 0 0.9rem;
+  font-size: 2.6rem;
+  font-weight: 750;
+  letter-spacing: 0.22em;
+  color: var(--accent);
+}
+
+.sheet-qr {
+  display: grid;
+  place-items: center;
+  margin-bottom: 0.9rem;
+}
+
+.sheet-qr svg {
+  width: min(13rem, 60vmin);
+  height: auto;
+  border-radius: 8px;
+  background-color: #ffffff;
+  padding: 0.5rem;
+}
+
+.sheet-action {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.4rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background-color: var(--panel-raised);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sheet-action:hover {
+  border-color: var(--accent);
+}
+
+.sheet-action-quiet {
+  color: var(--danger);
+}
+
+.sheet-card .primary {
+  margin-top: 0.9rem;
+}
+
+#changelog-body {
+  text-align: left;
+}
+
+#changelog-body h3 {
+  margin: 0 0 0.2rem;
+  font-size: 0.95rem;
+}
+
+#changelog-body ul {
+  margin: 0 0 0.9rem;
+  padding-left: 1.1rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+/* Version badge: bottom centre, plain muted text, never a bordered corner pill. */
+
+.version-badge {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0.4rem;
+  z-index: 70;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  opacity: 0.55;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+}
+
+.version-badge:hover {
+  opacity: 1;
+}
+
+/* On the stage screens the badge would sit on top of the toolbar, so tuck it away. */
+body.is-staged .version-badge {
+  display: none;
+}
+
+@media (min-width: 40rem) {
+  .bar {
+    padding-inline: 1rem;
+  }
+  .tool-button,
+  .icon-button {
+    font-size: 0.9rem;
+  }
+}

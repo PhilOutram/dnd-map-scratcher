@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img"
+     aria-label="A map part-covered by fog">
+  <!-- Transparent ground: this is the browser-tab / favicon glyph, so it must read on
+       both a light and a dark tab strip. House standard 4 keeps the maskable launcher
+       icon in a separate file on a light gradient. -->
+  <defs>
+    <clipPath id="card">
+      <rect x="6" y="8" width="52" height="48" rx="6" />
+    </clipPath>
+  </defs>
+
+  <!-- The revealed map underneath -->
+  <rect x="6" y="8" width="52" height="48" rx="6" fill="#d9a441" />
+
+  <!-- Parchment detail: a path and two room blocks, so it reads as a map not a card -->
+  <g clip-path="url(#card)" fill="none" stroke="#8a5a1b" stroke-width="2.6"
+     stroke-linecap="round">
+    <path d="M13 44 L24 33 L34 38 L47 22" />
+  </g>
+  <g clip-path="url(#card)" fill="#8a5a1b" opacity="0.5">
+    <rect x="11" y="13" width="11" height="9" rx="1.5" />
+    <rect x="40" y="40" width="12" height="10" rx="1.5" />
+  </g>
+
+  <!-- The fog still to be scratched off, with a torn scratch edge -->
+  <g clip-path="url(#card)">
+    <path d="M58 8 L58 56 L20 56 C30 46 26 38 34 30 C41 23 44 17 42 8 Z"
+          fill="#2b3245" />
+  </g>
+
+  <rect x="6" y="8" width="52" height="48" rx="6" fill="none" stroke="#2b3245"
+        stroke-width="3" />
+</svg>
