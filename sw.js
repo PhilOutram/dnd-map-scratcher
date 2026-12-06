@@ -6,7 +6,7 @@
 // broker introduces the peers), so there is nothing to gain by preferring the cache.
 //
 // Bump CACHE_VERSION in step with version.js whenever the shell files change.
-const CACHE_VERSION = "v0.01";
+const CACHE_VERSION = "v0.02";
 const CACHE = `dnd-map-scratcher-${CACHE_VERSION}`;
 
 const SHELL = [
@@ -44,11 +44,15 @@ self.addEventListener("install", (event) => {
   );
 });
 
+// Delete only this app's older caches. Every app on philoutram.github.io shares one
+// origin and so one set of caches, and deleting the others would break their offline
+// copies.
+const isOldCache = (name) => name.startsWith("dnd-map-scratcher-v") && name !== CACHE;
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
-      await Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)));
+      await Promise.all(keys.filter(isOldCache).map((key) => caches.delete(key)));
       await self.clients.claim();
     })()
   );
